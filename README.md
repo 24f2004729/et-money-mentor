@@ -24,7 +24,7 @@
 | 💊 **Money Health Score** | 6-dimension wellness score (emergency fund, insurance, investments, debt, tax, retirement) with personalised radar chart |
 | 🔥 **FIRE Path Planner** | Input age + goals → get FIRE corpus needed, monthly SIP, asset allocation, year-by-year milestones |
 | 🧾 **Tax Wizard** | Old vs New regime with your numbers, missed deductions finder, ranked tax-saving instruments for FY 2025-26 |
-| 🤖 **AI Money Mentor** | 24×7 conversational advisor powered by Claude AI — India-specific, gives actual numbers |
+| 🤖 **AI Money Mentor** | 24×7 conversational advisor powered by Groq (Llama 3.3 70B) — India-specific, gives actual numbers |
 
 ---
 
@@ -52,7 +52,7 @@
 │                                                                   │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  LangChain  ─────────────────────────────────────────    │   │
-│  │  • ChatAnthropic (claude-sonnet-4-20250514)              │   │
+│  │  • ChatGroq (llama-3.3-70b-versatile)                  │   │
 │  │  • Structured JSON prompts per domain                    │   │
 │  │  • Async ainvoke for non-blocking requests               │   │
 │  └──────────────────────────────────────────────────────────┘   │
@@ -60,8 +60,8 @@
                          │ API calls
                          ▼
                 ┌─────────────────┐
-                │  Anthropic API  │
-                │  Claude Sonnet  │
+                │    Groq API     │
+                │ Llama 3.3 70B   │
                 └─────────────────┘
 ```
 
@@ -81,7 +81,7 @@ Each agent follows the same pattern:
 ### Prerequisites
 - Python 3.11+
 - Node.js 18+
-- Anthropic API key
+- Groq API key (free tier at https://console.groq.com)
 
 ### 1. Clone the repo
 ```bash
@@ -102,7 +102,7 @@ pip install -r requirements.txt
 
 # Set your API key
 cp .env.example .env
-# Edit .env and add your ANTHROPIC_API_KEY
+# Edit .env and add your GROQ_API_KEY
 
 # Start the server
 uvicorn main:app --reload --port 8000
@@ -238,8 +238,8 @@ et-money-mentor/
 |---|---|
 | Frontend | Next.js 14, TypeScript, Tailwind CSS |
 | Backend | Python 3.11, FastAPI, Uvicorn |
-| AI / LLM | LangChain, Anthropic Claude Sonnet |
-| Deployment | Vercel (frontend) + Railway/Render (backend) |
+| AI / LLM | LangChain, Groq (Llama 3.3 70B) |
+| Deployment | Vercel Services (Next.js frontend + FastAPI backend) |
 
 ---
 
