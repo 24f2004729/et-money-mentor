@@ -272,7 +272,7 @@ export default function CouplePlannerPage() {
               <h2 className="font-bold text-lg mb-4">{emoji} {step === 0 ? "First" : "Second"} Partner's Details</h2>
               <div>
                 <label className="text-xs text-gray-400 mb-1 block">Name</label>
-                <input value={(form as Record<string, string>)[`${pfx}_name`]} onChange={e => set(`${pfx}_name`, e.target.value)} className="field" placeholder={`Partner ${step + 1} name`} />
+                <input value={(form as unknown as Record<string, string>)[`${pfx}_name`]} onChange={e => set(`${pfx}_name`, e.target.value)} className="field" placeholder={`Partner ${step + 1} name`} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 {[
@@ -285,7 +285,7 @@ export default function CouplePlannerPage() {
                 ].map(f => (
                   <div key={f.k}>
                     <label className="text-xs text-gray-400 mb-1 block">{f.label}</label>
-                    <input type="number" value={(form as Record<string, number>)[`${pfx}_${f.k}`]} onChange={e => set(`${pfx}_${f.k}`, +e.target.value)} className="field" />
+                    <input type="number" value={(form as unknown as Record<string, number>)[`${pfx}_${f.k}`]} onChange={e => set(`${pfx}_${f.k}`, +e.target.value)} className="field" />
                   </div>
                 ))}
               </div>
@@ -294,7 +294,7 @@ export default function CouplePlannerPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {["metro","non_metro"].map(c => (
                     <button key={c} onClick={() => set(`${pfx}_city`, c)}
-                      className={`py-2 rounded-lg text-xs font-medium border transition-all ${(form as Record<string,string>)[`${pfx}_city`] === c ? "border-emerald-500 bg-emerald-500/10 text-emerald-400" : "border-[#374151] text-gray-400"}`}>
+                      className={`py-2 rounded-lg text-xs font-medium border transition-all ${(form as unknown as Record<string, string>)[`${pfx}_city`] === c ? "border-emerald-500 bg-emerald-500/10 text-emerald-400" : "border-[#374151] text-gray-400"}`}>
                       {c === "metro" ? "Metro" : "Non-Metro"}
                     </button>
                   ))}
