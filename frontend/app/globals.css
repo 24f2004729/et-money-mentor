@@ -2,12 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0a0e1a;
-  --card: #111827;
-  --border: #1f2937;
+  --bg: #020617;
+  --card: #0f172a;
+  --border: #1e293b;
   --green: #10b981;
   --gold: #f59e0b;
 }
@@ -16,66 +16,62 @@
 
 body {
   background: var(--bg);
-  color: #f9fafb;
-  font-family: 'Inter', system-ui, sans-serif;
+  color: #f8fafc;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Gradient text utility */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
 .gradient-text {
-  background: linear-gradient(135deg, #10b981 0%, #f59e0b 100%);
+  background: linear-gradient(135deg, #34d399 0%, #fbbf24 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Card hover lift */
 .card-lift {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(16, 185, 129, 0.12);
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #0a0e1a; }
-::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+::-webkit-scrollbar-track { background: #020617; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #334155; }
+* { scrollbar-width: thin; scrollbar-color: #1e293b #020617; }
 
-/* Animated progress bar */
 @keyframes fillBar {
   from { width: 0%; }
   to   { width: var(--target-width); }
 }
 .progress-bar { animation: fillBar 1s ease-out forwards; }
 
-/* Pulse dot */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.5; transform: scale(1.5); }
+  50%       { opacity: 0.45; transform: scale(1.35); }
 }
-.pulse-dot { animation: pulse-dot 1.5s ease infinite; }
+.pulse-dot { animation: pulse-dot 1.8s ease infinite; }
 
-/* Step form */
-.step-active  { border-color: #10b981; background: rgba(16,185,129,0.1); }
+.step-active  { border-color: #10b981; background: rgba(16,185,129,0.12); }
 .step-done    { border-color: #10b981; background: #10b981; }
-.step-pending { border-color: #374151; background: transparent; }
+.step-pending { border-color: #334155; background: transparent; }
 
-/* Input */
 .field {
-  @apply w-full bg-[#1f2937] border border-[#374151] rounded-lg px-4 py-2.5 text-white
-         placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-1
-         focus:ring-emerald-500 transition-colors text-sm;
+  @apply w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-2.5 text-white
+         placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1
+         focus:ring-emerald-500 transition-colors text-sm tabular-nums;
 }
 
-/* Button */
 .btn-primary {
-  @apply bg-emerald-500 hover:bg-emerald-400 text-white font-semibold px-6 py-2.5 rounded-lg
-         transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm;
+  @apply bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-6 py-2.5 rounded-xl
+         shadow-lg shadow-emerald-500/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm;
 }
 .btn-secondary {
-  @apply bg-[#1f2937] hover:bg-[#374151] text-gray-300 font-medium px-6 py-2.5 rounded-lg
-         transition-all duration-200 border border-[#374151] text-sm;
+  @apply bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium px-6 py-2.5 rounded-xl
+         transition-all duration-200 border border-slate-700/80 text-sm;
 }
