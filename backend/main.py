@@ -43,7 +43,7 @@ def get_llm() -> ChatGroq:
                 detail="GROQ_API_KEY is not configured in the deployment environment.",
             )
         _llm_instance = ChatGroq(
-            model="llama-3.3-70b-versatile",
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
             api_key=api_key,
             max_tokens=2048,
             temperature=0.3,
