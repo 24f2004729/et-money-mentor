@@ -243,7 +243,7 @@ export default function TaxWizardPage() {
               ].map(f => (
                 <div key={f.k}>
                   <label className="text-xs text-gray-400 mb-1 block">{f.label}</label>
-                  <input type="number" value={(form as Record<string, number>)[f.k]} onChange={e => set(f.k, +e.target.value)} className="field" />
+                  <input type="number" value={(form as unknown as Record<string, number>)[f.k]} onChange={e => set(f.k, +e.target.value)} className="field" />
                 </div>
               ))}
               <div>
@@ -278,7 +278,7 @@ export default function TaxWizardPage() {
               ].map(f => (
                 <div key={f.k}>
                   <label className="text-xs text-gray-400 mb-1 block">{f.label} <span className="text-gray-600">max ₹{f.max}</span></label>
-                  <input type="number" value={(form as Record<string, number>)[f.k]} onChange={e => set(f.k, +e.target.value)} className="field" />
+                  <input type="number" value={(form as unknown as Record<string, number>)[f.k]} onChange={e => set(f.k, +e.target.value)} className="field" />
                 </div>
               ))}
             </div>
