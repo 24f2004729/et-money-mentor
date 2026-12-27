@@ -63,13 +63,13 @@ export default function SIPCalculatorPage() {
               <div className="flex justify-between mb-2">
                 <label className="text-sm font-medium text-gray-300">{f.label}</label>
                 <span className="text-emerald-400 font-bold text-sm">
-                  {f.prefix}{(form as Record<string, number>)[f.k].toLocaleString("en-IN")}{f.suffix}
+                  {f.prefix}{(form as unknown as Record<string, number>)[f.k].toLocaleString("en-IN")}{f.suffix}
                 </span>
               </div>
               <input
                 type="range"
                 min={f.min} max={f.max} step={f.step}
-                value={(form as Record<string, number>)[f.k]}
+                value={(form as unknown as Record<string, number>)[f.k]}
                 onChange={e => set(f.k, +e.target.value)}
                 className="w-full accent-emerald-500 cursor-pointer"
               />
