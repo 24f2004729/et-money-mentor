@@ -1,6 +1,6 @@
 """
 ET Money Mentor - Backend API
-FastAPI + LangChain + Anthropic Claude
+FastAPI + LangChain + Groq (Llama 3.3 70B)
 """
 
 import os, json
@@ -19,7 +19,7 @@ app = FastAPI(title="ET Money Mentor API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -29,12 +29,26 @@ app.add_middleware(
 # LLM INIT  (Groq — FREE tier, no credit card)
 # Get free key at: https://console.groq.com
 # ─────────────────────────────────────────────────────────────
-llm = ChatGroq(
-    model="llama-3.3-70b-versatile",   # free & powerful
-    api_key=os.getenv("GROQ_API_KEY"),
-    max_tokens=2048,
-    temperature=0.3,
-)
+_llm_instance = None
+
+
+def get_llm() -> ChatGroq:
+    """Lazily initialize Groq LLM so startup succeeds even before GROQ_API_KEY is set."""
+    global _llm_instance
+    if _llm_instance is None:
+        api_key = os.getenv("GROQ_API_KEY")
+        if not api_key:
+            raise HTTPException(
+                status_code=503,
+                detail="GROQ_API_KEY is not configured in the deployment environment.",
+            )
+        _llm_instance = ChatGroq(
+            model="llama-3.3-70b-versatile",
+            api_key=api_key,
+            max_tokens=2048,
+            temperature=0.3,
+        )
+    return _llm_instance
 
 
 def clean_json(text: str) -> dict:
@@ -171,7 +185,7 @@ async def agent_health_score(d: HealthScoreInput) -> dict:
         tax_saving=d.tax_saving_investments,
         retirement="Yes" if d.has_retirement_plan else "No",
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -258,7 +272,7 @@ async def agent_fire_planner(d: FIREInput) -> dict:
         risk=d.risk_profile.capitalize(),
         goals=goals_str,
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -311,7 +325,7 @@ async def agent_portfolio_xray(d: PortfolioInput) -> dict:
         cams=d.cams_text[:4000],
         risk=d.risk_profile.capitalize(),
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -403,7 +417,7 @@ async def agent_tax_wizard(d: TaxInput) -> dict:
         c80c=d.section_80c, c80d=d.section_80d, nps=d.nps_80ccd,
         hl=d.home_loan_interest, other_ded=d.other_deductions,
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -449,7 +463,7 @@ async def agent_chat_mentor(d: ChatInput) -> dict:
             messages.append(AIMessage(content=content))
 
     messages.append(HumanMessage(content=d.message))
-    resp = await llm.ainvoke(messages)
+    resp = await get_llm().ainvoke(messages)
     return {"response": resp.content}
 
 
@@ -546,7 +560,7 @@ async def agent_life_event(d: LifeEventInput) -> dict:
         loans=d.existing_loans or 0, ef="Yes" if d.has_emergency_fund else "No",
         dependents=d.dependents, details=d.event_details or "None",
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -605,7 +619,7 @@ async def agent_couple_planner(d: CoupleInput) -> dict:
         home_loan_info=home_info, risk=d.risk_profile.capitalize(),
         goals=goals_str,
     )
-    resp = await llm.ainvoke([HumanMessage(content=prompt)])
+    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
