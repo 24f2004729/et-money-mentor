@@ -2,7 +2,7 @@
 
 [![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://et-money-mentor-web.vercel.app)
 
-> **Live Demo:** [https://et-money-mentor-web.vercel.app](https://et-money-mentor-web.vercel.app) (Next.js 14 frontend + FastAPI backend deployed via Vercel Services; requires `GROQ_API_KEY` for live LLM responses)
+> **Live Demo:** [https://et-money-mentor-web.vercel.app](https://et-money-mentor-web.vercel.app) (Next.js 14 frontend + FastAPI backend deployed via Vercel Services; live with Groq `openai/gpt-oss-120b`)
 **AI-powered personal finance mentor for every Indian — PS9 submission for ET AI Hackathon 2026**
 
 > 95% of Indians have no financial plan. Advisors charge ₹25,000+/yr. ET Money Mentor changes that.
@@ -28,7 +28,7 @@
 | 💊 **Money Health Score** | 6-dimension wellness score (emergency fund, insurance, investments, debt, tax, retirement) with personalised radar chart |
 | 🔥 **FIRE Path Planner** | Input age + goals → get FIRE corpus needed, monthly SIP, asset allocation, year-by-year milestones |
 | 🧾 **Tax Wizard** | Old vs New regime with your numbers, missed deductions finder, ranked tax-saving instruments for FY 2025-26 |
-| 🤖 **AI Money Mentor** | 24×7 conversational advisor powered by Groq (Llama 3.3 70B) — India-specific, gives actual numbers |
+| 🤖 **AI Money Mentor** | 24×7 conversational advisor powered by Groq (gpt-oss-120b) — India-specific, gives actual numbers |
 
 ---
 
@@ -56,7 +56,7 @@
 │                                                                   │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │  LangChain  ─────────────────────────────────────────    │   │
-│  │  • ChatGroq (llama-3.3-70b-versatile)                  │   │
+│  │  • ChatGroq (openai/gpt-oss-120b)                  │   │
 │  │  • Structured JSON prompts per domain                    │   │
 │  │  • Async ainvoke for non-blocking requests               │   │
 │  └──────────────────────────────────────────────────────────┘   │
@@ -65,7 +65,7 @@
                          ▼
                 ┌─────────────────┐
                 │    Groq API     │
-                │ Llama 3.3 70B   │
+                │ gpt-oss-120b   │
                 └─────────────────┘
 ```
 
@@ -242,7 +242,7 @@ et-money-mentor/
 |---|---|
 | Frontend | Next.js 14, TypeScript, Tailwind CSS |
 | Backend | Python 3.11, FastAPI, Uvicorn |
-| AI / LLM | LangChain, Groq (Llama 3.3 70B) |
+| AI / LLM | LangChain, Groq (gpt-oss-120b) |
 | Deployment | Vercel Services (Next.js frontend + FastAPI backend) |
 
 ---
