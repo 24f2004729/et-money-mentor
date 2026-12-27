@@ -46,14 +46,15 @@ def get_llm() -> ChatGroq:
                 detail="GROQ_API_KEY is not configured in the deployment environment.",
             )
         model_name = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-        extra = {"reasoning_effort": "low"} if "gpt-oss" in model_name else {}
-        _llm_instance = ChatGroq(
-            model=model_name,
-            api_key=api_key,
-            max_tokens=2048,
-            temperature=0.3,
-            model_kwargs=extra,
-        )
+        kwargs = {
+            "model": model_name,
+            "api_key": api_key,
+            "max_tokens": 2048,
+            "temperature": 0.3,
+        }
+        if "gpt-oss" in model_name:
+            kwargs["reasoning_effort"] = "low"
+        _llm_instance = ChatGroq(**kwargs)
     return _llm_instance
 
 
@@ -68,16 +69,16 @@ def get_json_llm() -> ChatGroq:
                 detail="GROQ_API_KEY is not configured in the deployment environment.",
             )
         model_name = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-        extra = {"response_format": {"type": "json_object"}}
+        kwargs = {
+            "model": model_name,
+            "api_key": api_key,
+            "max_tokens": 4096,
+            "temperature": 0.1,
+            "model_kwargs": {"response_format": {"type": "json_object"}},
+        }
         if "gpt-oss" in model_name:
-            extra["reasoning_effort"] = "low"
-        _json_llm_instance = ChatGroq(
-            model=model_name,
-            api_key=api_key,
-            max_tokens=4096,
-            temperature=0.1,
-            model_kwargs=extra,
-        )
+            kwargs["reasoning_effort"] = "low"
+        _json_llm_instance = ChatGroq(**kwargs)
     return _json_llm_instance
 
 
