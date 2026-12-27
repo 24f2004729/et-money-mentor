@@ -1,4 +1,8 @@
 # 🏦 ET Money Mentor
+
+[![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://et-money-mentor-web.vercel.app)
+
+> **Live Demo:** [https://et-money-mentor-web.vercel.app](https://et-money-mentor-web.vercel.app) (Next.js 14 frontend + FastAPI backend deployed via Vercel Services; requires `GROQ_API_KEY` for live LLM responses)
 **AI-powered personal finance mentor for every Indian — PS9 submission for ET AI Hackathon 2026**
 
 > 95% of Indians have no financial plan. Advisors charge ₹25,000+/yr. ET Money Mentor changes that.
