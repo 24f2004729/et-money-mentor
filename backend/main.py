@@ -29,11 +29,14 @@ app.add_middleware(
 # LLM INIT  (Groq — FREE tier, no credit card)
 # Get free key at: https://console.groq.com
 # ─────────────────────────────────────────────────────────────
+import re
+
 _llm_instance = None
+_json_llm_instance = None
 
 
 def get_llm() -> ChatGroq:
-    """Lazily initialize Groq LLM so startup succeeds even before GROQ_API_KEY is set."""
+    """Lazily initialize Groq LLM for conversational responses."""
     global _llm_instance
     if _llm_instance is None:
         api_key = os.getenv("GROQ_API_KEY")
@@ -42,24 +45,63 @@ def get_llm() -> ChatGroq:
                 status_code=503,
                 detail="GROQ_API_KEY is not configured in the deployment environment.",
             )
+        model_name = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+        extra = {"reasoning_effort": "low"} if "gpt-oss" in model_name else {}
         _llm_instance = ChatGroq(
-            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+            model=model_name,
             api_key=api_key,
             max_tokens=2048,
             temperature=0.3,
+            model_kwargs=extra,
         )
     return _llm_instance
 
 
+def get_json_llm() -> ChatGroq:
+    """Lazily initialize Groq LLM tuned for complete structured JSON output."""
+    global _json_llm_instance
+    if _json_llm_instance is None:
+        api_key = os.getenv("GROQ_API_KEY")
+        if not api_key:
+            raise HTTPException(
+                status_code=503,
+                detail="GROQ_API_KEY is not configured in the deployment environment.",
+            )
+        model_name = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+        extra = {"response_format": {"type": "json_object"}}
+        if "gpt-oss" in model_name:
+            extra["reasoning_effort"] = "low"
+        _json_llm_instance = ChatGroq(
+            model=model_name,
+            api_key=api_key,
+            max_tokens=4096,
+            temperature=0.1,
+            model_kwargs=extra,
+        )
+    return _json_llm_instance
+
+
 def clean_json(text: str) -> dict:
-    """Strip markdown fences and parse JSON."""
-    text = text.strip()
-    if text.startswith("```"):
-        parts = text.split("```")
-        text = parts[1]
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text.strip())
+    """Extract and parse JSON robustly even if wrapped in prose or markdown fences."""
+    if not text or not text.strip():
+        raise HTTPException(
+            status_code=502,
+            detail="LLM returned an empty response. Please retry.",
+        )
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        parts = cleaned.split("```")
+        if len(parts) >= 2:
+            cleaned = parts[1].strip()
+            if cleaned.lower().startswith("json"):
+                cleaned = cleaned[4:].strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        match = re.search(r"\{[\s\S]*\}", cleaned)
+        if match:
+            return json.loads(match.group(0))
+        raise
 
 
 # ─────────────────────────────────────────────────────────────
@@ -185,7 +227,7 @@ async def agent_health_score(d: HealthScoreInput) -> dict:
         tax_saving=d.tax_saving_investments,
         retirement="Yes" if d.has_retirement_plan else "No",
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -272,7 +314,7 @@ async def agent_fire_planner(d: FIREInput) -> dict:
         risk=d.risk_profile.capitalize(),
         goals=goals_str,
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -325,7 +367,7 @@ async def agent_portfolio_xray(d: PortfolioInput) -> dict:
         cams=d.cams_text[:4000],
         risk=d.risk_profile.capitalize(),
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -417,7 +459,7 @@ async def agent_tax_wizard(d: TaxInput) -> dict:
         c80c=d.section_80c, c80d=d.section_80d, nps=d.nps_80ccd,
         hl=d.home_loan_interest, other_ded=d.other_deductions,
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -560,7 +602,7 @@ async def agent_life_event(d: LifeEventInput) -> dict:
         loans=d.existing_loans or 0, ef="Yes" if d.has_emergency_fund else "No",
         dependents=d.dependents, details=d.event_details or "None",
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
@@ -619,7 +661,7 @@ async def agent_couple_planner(d: CoupleInput) -> dict:
         home_loan_info=home_info, risk=d.risk_profile.capitalize(),
         goals=goals_str,
     )
-    resp = await get_llm().ainvoke([HumanMessage(content=prompt)])
+    resp = await get_json_llm().ainvoke([HumanMessage(content=prompt)])
     return clean_json(resp.content)
 
 
