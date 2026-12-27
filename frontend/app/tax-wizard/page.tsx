@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, fmt } from "@/lib/api";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 interface RegimeResult {
   hra_exemption?: number;
@@ -37,6 +38,55 @@ export default function TaxWizardPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<TaxResult | null>(null);
   const [error, setError] = useState("");
+  const [activePreset, setActivePreset] = useState<string>("");
+
+  const DEFAULT_TAX = {
+    basic_salary: 600000,
+    hra: 300000,
+    special_allowance: 400000,
+    other_allowances: 100000,
+    rent_paid: 240000,
+    city_type: "metro",
+    section_80c: 50000,
+    section_80d: 0,
+    nps_80ccd: 0,
+    home_loan_interest: 0,
+    other_deductions: 0,
+  };
+
+  const applyTaxPreset = (id: string) => {
+    setActivePreset(id);
+    setError("");
+    if (id === "old_wins") {
+      setForm({
+        basic_salary: 1200000,
+        hra: 600000,
+        special_allowance: 600000,
+        other_allowances: 100000,
+        rent_paid: 540000,
+        city_type: "metro",
+        section_80c: 150000,
+        section_80d: 50000,
+        nps_80ccd: 50000,
+        home_loan_interest: 180000,
+        other_deductions: 0,
+      });
+    } else if (id === "new_wins") {
+      setForm({
+        basic_salary: 900000,
+        hra: 360000,
+        special_allowance: 440000,
+        other_allowances: 100000,
+        rent_paid: 120000,
+        city_type: "non_metro",
+        section_80c: 60000,
+        section_80d: 15000,
+        nps_80ccd: 0,
+        home_loan_interest: 0,
+        other_deductions: 0,
+      });
+    }
+  };
 
   const [form, setForm] = useState({
     basic_salary: 600000,
@@ -217,7 +267,19 @@ export default function TaxWizardPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">Tax Wizard</h1>
-      <p className="text-gray-400 text-sm mb-8">Find every rupee you're leaving on the table — FY 2025-26</p>
+      <p className="text-gray-400 text-sm mb-6">Find every rupee you're leaving on the table — FY 2025-26</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "old_wins", label: "₹25L Metro + Full Deductions", subtitle: "High HRA, 80C, 80D, NPS & home loan" },
+          { id: "new_wins", label: "₹18L Clean CTC (Low Deductions)", subtitle: "Shows when New Regime wins cleanly" },
+        ]}
+        activeId={activePreset}
+        onSelect={applyTaxPreset}
+        onReset={() => { setForm(DEFAULT_TAX); setActivePreset(""); setStep(0); setError(""); }}
+        onRunNow={handleSubmit}
+        loading={loading}
+      />
 
       <div className="flex items-center gap-2 mb-10">
         {STEPS.map((s, i) => (

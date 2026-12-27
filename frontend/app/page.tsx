@@ -35,8 +35,19 @@ export default function Home() {
           ET Money Mentor gives every Indian a world-class financial advisor — for free.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/health-score" className="btn-primary text-base px-8 py-3">Check My Financial Health →</Link>
+          <Link href="/health-score" className="btn-primary text-base px-8 py-3">Try Live Demo (1-Click Presets) →</Link>
+          <Link href="/mentor" className="btn-secondary text-base px-8 py-3">Ask AI Mentor (Groq)</Link>
           <Link href="/sip-calculator" className="btn-secondary text-base px-8 py-3">SIP Calculator</Link>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-400">
+          <span>Quick demo links:</span>
+          <Link href="/tax-wizard" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">Tax Wizard</Link>
+          <span>·</span>
+          <Link href="/portfolio-xray" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">MF X-Ray</Link>
+          <span>·</span>
+          <Link href="/fire-planner" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">FIRE Planner</Link>
+          <span>·</span>
+          <Link href="/couple-planner" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">Couple Planner</Link>
         </div>
       </div>
 

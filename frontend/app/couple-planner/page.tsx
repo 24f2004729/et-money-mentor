@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, fmt } from "@/lib/api";
 import { SplitBar, DonutChart, NetWorthBars } from "@/components/Charts";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 interface Goal { name: string; amount: number; years: number; }
 
@@ -26,6 +27,57 @@ export default function CouplePlannerPage() {
   const [error, setError] = useState("");
   const [goals, setGoals] = useState<Goal[]>([]);
   const [newGoal, setNewGoal] = useState<Goal>({ name: "", amount: 2000000, years: 10 });
+  const [activePreset, setActivePreset] = useState<string>("");
+
+  const DEFAULT_COUPLE = {
+    partner1_name: "Partner 1", partner1_age: 29, partner1_income: 90000,
+    partner1_basic: 45000, partner1_hra: 22500, partner1_rent_paid: 20000,
+    partner1_city: "metro", partner1_80c: 50000,
+    partner2_name: "Partner 2", partner2_age: 27, partner2_income: 70000,
+    partner2_basic: 35000, partner2_hra: 17500, partner2_rent_paid: 0,
+    partner2_city: "metro", partner2_80c: 30000,
+    combined_expenses: 80000, combined_savings: 800000,
+    has_home_loan: false, home_loan_balance: 0, home_loan_emi: 0,
+    risk_profile: "moderate",
+  };
+
+  const applyCouplePreset = (id: string) => {
+    setActivePreset(id);
+    setError("");
+    if (id === "dink") {
+      setForm({
+        partner1_name: "Aarav", partner1_age: 28, partner1_income: 120000,
+        partner1_basic: 60000, partner1_hra: 30000, partner1_rent_paid: 35000,
+        partner1_city: "metro", partner1_80c: 100000,
+        partner2_name: "Meera", partner2_age: 27, partner2_income: 95000,
+        partner2_basic: 47500, partner2_hra: 23750, partner2_rent_paid: 0,
+        partner2_city: "metro", partner2_80c: 60000,
+        combined_expenses: 95000, combined_savings: 1400000,
+        has_home_loan: false, home_loan_balance: 0, home_loan_emi: 0,
+        risk_profile: "aggressive",
+      });
+      setGoals([
+        { name: "First Home Down Payment", amount: 3000000, years: 5 },
+        { name: "Europe Trip", amount: 600000, years: 2 },
+      ]);
+    } else if (id === "loan") {
+      setForm({
+        partner1_name: "Vikram", partner1_age: 35, partner1_income: 210000,
+        partner1_basic: 105000, partner1_hra: 52500, partner1_rent_paid: 0,
+        partner1_city: "metro", partner1_80c: 150000,
+        partner2_name: "Priya", partner2_age: 33, partner2_income: 165000,
+        partner2_basic: 82500, partner2_hra: 41250, partner2_rent_paid: 0,
+        partner2_city: "metro", partner2_80c: 120000,
+        combined_expenses: 160000, combined_savings: 5200000,
+        has_home_loan: true, home_loan_balance: 4800000, home_loan_emi: 54000,
+        risk_profile: "moderate",
+      });
+      setGoals([
+        { name: "Child College Fund", amount: 7500000, years: 14 },
+        { name: "Joint Early Retirement", amount: 35000000, years: 18 },
+      ]);
+    }
+  };
 
   const [form, setForm] = useState({
     partner1_name: "Partner 1", partner1_age: 29, partner1_income: 90000,
@@ -249,7 +301,19 @@ export default function CouplePlannerPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">💍 Couple's Money Planner</h1>
-      <p className="text-gray-400 text-sm mb-8">India's first AI-powered joint financial planning tool</p>
+      <p className="text-gray-400 text-sm mb-6">India's first AI-powered joint financial planning tool</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "dink", label: "Aarav & Meera (₹25.8L/yr)", subtitle: "Metro rent HRA split · 2 joint goals" },
+          { id: "loan", label: "Vikram & Priya (₹45L/yr)", subtitle: "Active home loan · college + retirement" },
+        ]}
+        activeId={activePreset}
+        onSelect={applyCouplePreset}
+        onReset={() => { setForm(DEFAULT_COUPLE); setGoals([]); setActivePreset(""); setStep(0); setError(""); }}
+        onRunNow={handleSubmit}
+        loading={loading}
+      />
 
       <div className="flex items-center gap-2 mb-10">
         {STEPS.map((s, i) => (

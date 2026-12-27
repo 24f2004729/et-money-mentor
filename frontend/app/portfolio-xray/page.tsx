@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, fmt } from "@/lib/api";
 import { DonutChart, HBarChart } from "@/components/Charts";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 interface Fund { name: string; category: string; invested: number; current_value: number; returns_pct: number; estimated_expense_ratio: number; overlap_with: string; }
 interface PortfolioResult {
@@ -41,9 +42,26 @@ ICICI Prudential Nifty Next 50 Index Fund
 Invested: 20000  Current Value: 24100  Units: 189.20
 Date of Investment: 12-Oct-2023`;
 
+const OVERLAP_SAMPLE = `SBI Bluechip Fund - Regular Growth
+Invested: 60000  Current Value: 72400  Units: 912.30
+Date of Investment: 10-Feb-2023
+
+HDFC Top 100 Fund - Regular Growth
+Invested: 55000  Current Value: 66900  Units: 618.45
+Date of Investment: 14-May-2023
+
+ICICI Prudential Bluechip Fund - Regular Growth
+Invested: 50000  Current Value: 61800  Units: 684.20
+Date of Investment: 02-Sep-2023
+
+Axis Bluechip Fund - Regular Growth
+Invested: 45000  Current Value: 50100  Units: 810.60
+Date of Investment: 18-Nov-2023`;
+
 export default function PortfolioXRayPage() {
   const [cams, setCams] = useState("");
   const [risk, setRisk] = useState("moderate");
+  const [activePreset, setActivePreset] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PortfolioResult | null>(null);
   const [error, setError] = useState("");
@@ -198,7 +216,25 @@ export default function PortfolioXRayPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">MF Portfolio X-Ray</h1>
-      <p className="text-gray-400 text-sm mb-8">Paste your CAMS / KFintech statement for an instant AI analysis</p>
+      <p className="text-gray-400 text-sm mb-6">Paste your CAMS / KFintech statement for an instant AI analysis</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "direct5", label: "5-Fund Direct Growth Sample", subtitle: "Balanced large, mid, flexi & index mix" },
+          { id: "overlap4", label: "High-Overlap Regular Plans", subtitle: "4 overlapping large-cap regular funds" },
+        ]}
+        activeId={activePreset}
+        onSelect={(id) => {
+          setActivePreset(id);
+          setError("");
+          if (id === "direct5") { setCams(SAMPLE); setRisk("moderate"); }
+          if (id === "overlap4") { setCams(OVERLAP_SAMPLE); setRisk("moderate"); }
+        }}
+        onReset={() => { setCams(""); setRisk("moderate"); setActivePreset(""); setError(""); }}
+        onRunNow={cams.trim() ? handleSubmit : undefined}
+        loading={loading}
+        note="Synthetic CAMS statements for instant overlap & XIRR testing."
+      />
 
       <div className="bg-[#111827] border border-[#1f2937] rounded-2xl p-6 space-y-5">
         <div>

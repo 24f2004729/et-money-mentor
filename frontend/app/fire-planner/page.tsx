@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, fmt } from "@/lib/api";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 interface Goal { name: string; amount: number; years: number; }
 interface FIREResult {
@@ -23,6 +24,52 @@ export default function FIREPlannerPage() {
   const [result, setResult] = useState<FIREResult | null>(null);
   const [error, setError] = useState("");
   const [newGoal, setNewGoal] = useState<Goal>({ name: "", amount: 1000000, years: 5 });
+  const [activePreset, setActivePreset] = useState<string>("");
+
+  const DEFAULT_FIRE = {
+    age: 28,
+    monthly_income: 80000,
+    monthly_expenses: 45000,
+    current_savings: 500000,
+    target_retirement_age: 50,
+    life_expectancy: 85,
+    risk_profile: "moderate",
+    goals: [] as Goal[],
+  };
+
+  const applyFirePreset = (id: string) => {
+    setActivePreset(id);
+    setError("");
+    if (id === "coast") {
+      setForm({
+        age: 26,
+        monthly_income: 120000,
+        monthly_expenses: 50000,
+        current_savings: 900000,
+        target_retirement_age: 45,
+        life_expectancy: 85,
+        risk_profile: "aggressive",
+        goals: [
+          { name: "Home Down Payment", amount: 2500000, years: 6 },
+          { name: "International Sabbatical", amount: 800000, years: 4 },
+        ],
+      });
+    } else if (id === "family_fire") {
+      setForm({
+        age: 35,
+        monthly_income: 260000,
+        monthly_expenses: 125000,
+        current_savings: 5800000,
+        target_retirement_age: 52,
+        life_expectancy: 88,
+        risk_profile: "moderate",
+        goals: [
+          { name: "Child Higher Education", amount: 6000000, years: 13 },
+          { name: "Parents Healthcare Buffer", amount: 1500000, years: 5 },
+        ],
+      });
+    }
+  };
 
   const [form, setForm] = useState({
     age: 28,
@@ -184,7 +231,19 @@ export default function FIREPlannerPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">FIRE Path Planner</h1>
-      <p className="text-gray-400 text-sm mb-8">Your personalised roadmap to financial independence</p>
+      <p className="text-gray-400 text-sm mb-6">Your personalised roadmap to financial independence</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "coast", label: "Aggressive Tech FIRE (Age 26)", subtitle: "Retire at 45 · 2 pre-loaded goals" },
+          { id: "family_fire", label: "Family Balanced FIRE (Age 35)", subtitle: "Retire at 52 · education + medical goals" },
+        ]}
+        activeId={activePreset}
+        onSelect={applyFirePreset}
+        onReset={() => { setForm(DEFAULT_FIRE); setActivePreset(""); setStep(0); setError(""); }}
+        onRunNow={handleSubmit}
+        loading={loading}
+      />
 
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-10">

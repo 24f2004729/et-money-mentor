@@ -2,7 +2,7 @@
 
 [![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Demo-black?style=flat&logo=vercel&logoColor=white)](https://et-money-mentor-web.vercel.app)
 
-> **Live Demo:** [https://et-money-mentor-web.vercel.app](https://et-money-mentor-web.vercel.app) (Next.js 14 frontend + FastAPI backend deployed via Vercel Services; live with Groq `openai/gpt-oss-120b`)
+> **Live Demo:** [https://et-money-mentor-web.vercel.app](https://et-money-mentor-web.vercel.app) (Next.js 14 frontend + FastAPI backend deployed via Vercel Services (Beta); live with Groq `openai/gpt-oss-120b`). Every wizard includes **1-click Demo Presets** — see [DEMO_GUIDE.md](DEMO_GUIDE.md).
 **AI-powered personal finance mentor for every Indian — PS9 submission for ET AI Hackathon 2026**
 
 > 95% of Indians have no financial plan. Advisors charge ₹25,000+/yr. ET Money Mentor changes that.
@@ -89,7 +89,7 @@ Each agent follows the same pattern:
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/YOUR_USERNAME/et-money-mentor.git
+git clone https://github.com/24f2004729/et-money-mentor.git
 cd et-money-mentor
 ```
 

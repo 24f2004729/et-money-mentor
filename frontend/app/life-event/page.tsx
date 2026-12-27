@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, fmt } from "@/lib/api";
 import { DonutChart, NetWorthBars, MilestoneTimeline } from "@/components/Charts";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 const EVENTS = [
   { key: "bonus",        emoji: "💰", label: "Got a Bonus",        desc: "Lump sum from employer" },
@@ -38,6 +39,60 @@ export default function LifeEventPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LifeEventResult | null>(null);
   const [error, setError] = useState("");
+  const [activePreset, setActivePreset] = useState<string>("");
+
+  const DEFAULT_LIFE = {
+    event_type: "",
+    age: 30,
+    monthly_income: 80000,
+    monthly_expenses: 50000,
+    current_savings: 500000,
+    event_amount: 500000,
+    risk_profile: "moderate",
+    tax_regime: "new",
+    existing_loans: 0,
+    has_emergency_fund: false,
+    dependents: 0,
+    event_details: "",
+  };
+
+  const applyLifePreset = (id: string) => {
+    setActivePreset(id);
+    setError("");
+    if (id === "bonus") {
+      setForm({
+        event_type: "bonus",
+        age: 29,
+        monthly_income: 150000,
+        monthly_expenses: 72000,
+        current_savings: 850000,
+        event_amount: 1200000,
+        risk_profile: "aggressive",
+        tax_regime: "new",
+        existing_loans: 450000,
+        has_emergency_fund: false,
+        dependents: 1,
+        event_details: "Annual performance bonus of ₹12L. Considering clearing car loan vs investing.",
+      });
+      setStep(1);
+    } else if (id === "home") {
+      setForm({
+        event_type: "home_purchase",
+        age: 33,
+        monthly_income: 220000,
+        monthly_expenses: 98000,
+        current_savings: 2800000,
+        event_amount: 8500000,
+        risk_profile: "moderate",
+        tax_regime: "old",
+        existing_loans: 0,
+        has_emergency_fund: true,
+        dependents: 2,
+        event_details: "Planning a ₹85L apartment purchase in Pune within 12 months.",
+      });
+      setStep(1);
+    }
+  };
 
   const [form, setForm] = useState({
     event_type: "",
@@ -204,7 +259,19 @@ export default function LifeEventPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">Life Event Advisor</h1>
-      <p className="text-gray-400 text-sm mb-8">Personalised financial guidance for life's big moments</p>
+      <p className="text-gray-400 text-sm mb-6">Personalised financial guidance for life's big moments</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "bonus", label: "₹12L Bonus + Car Loan", subtitle: "Age 29 · no emergency fund yet" },
+          { id: "home", label: "Buying ₹85L First Home", subtitle: "Age 33 · ₹28L saved for down payment" },
+        ]}
+        activeId={activePreset}
+        onSelect={applyLifePreset}
+        onReset={() => { setForm(DEFAULT_LIFE); setActivePreset(""); setStep(0); setError(""); }}
+        onRunNow={form.event_type ? handleSubmit : undefined}
+        loading={loading}
+      />
 
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-10">

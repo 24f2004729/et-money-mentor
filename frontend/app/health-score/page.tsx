@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { DemoPresetBar } from "@/components/DemoPresetBar";
 
 // ─── Types ───────────────────────────────────────────────────
 interface DimResult {
@@ -148,6 +149,70 @@ export default function HealthScorePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<HealthResult | null>(null);
   const [error, setError] = useState("");
+  const [activePreset, setActivePreset] = useState<string>("");
+
+  const DEFAULT_FORM = {
+    age: 28,
+    monthly_income: 80000,
+    monthly_expenses: 45000,
+    emergency_fund_months: 2,
+    has_term_insurance: false,
+    term_cover_lakhs: 0,
+    has_health_insurance: false,
+    health_cover_lakhs: 0,
+    total_investments: 150000,
+    investment_types: [] as string[],
+    total_debt: 0,
+    emi_amount: 0,
+    tax_regime: "new",
+    tax_saving_investments: 0,
+    has_retirement_plan: false,
+    retirement_corpus: 0,
+  };
+
+  const applyHealthPreset = (id: string) => {
+    setActivePreset(id);
+    setError("");
+    if (id === "early") {
+      setForm({
+        age: 25,
+        monthly_income: 95000,
+        monthly_expenses: 52000,
+        emergency_fund_months: 2.5,
+        has_term_insurance: false,
+        term_cover_lakhs: 0,
+        has_health_insurance: true,
+        health_cover_lakhs: 5,
+        total_investments: 320000,
+        investment_types: ["equity", "ppf"],
+        total_debt: 180000,
+        emi_amount: 8500,
+        tax_regime: "new",
+        tax_saving_investments: 40000,
+        has_retirement_plan: true,
+        retirement_corpus: 140000,
+      });
+    } else if (id === "family") {
+      setForm({
+        age: 36,
+        monthly_income: 240000,
+        monthly_expenses: 135000,
+        emergency_fund_months: 7,
+        has_term_insurance: true,
+        term_cover_lakhs: 200,
+        has_health_insurance: true,
+        health_cover_lakhs: 20,
+        total_investments: 4200000,
+        investment_types: ["equity", "debt", "gold", "ppf"],
+        total_debt: 2800000,
+        emi_amount: 42000,
+        tax_regime: "old",
+        tax_saving_investments: 200000,
+        has_retirement_plan: true,
+        retirement_corpus: 2600000,
+      });
+    }
+  };
 
   const [form, setForm] = useState({
     age: 28,
@@ -283,7 +348,19 @@ export default function HealthScorePage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-extrabold mb-1">Money Health Score</h1>
-      <p className="text-gray-400 text-sm mb-8">Get a personalised financial wellness score in 5 minutes</p>
+      <p className="text-gray-400 text-sm mb-6">Get a personalised financial wellness score in 5 minutes</p>
+
+      <DemoPresetBar
+        presets={[
+          { id: "early", label: "Early-Career Eng (₹11.4L)", subtitle: "Age 25 · needs term cover & emergency fund" },
+          { id: "family", label: "Mid-Career Family (₹28.8L)", subtitle: "Age 36 · insured · home loan EMI" },
+        ]}
+        activeId={activePreset}
+        onSelect={applyHealthPreset}
+        onReset={() => { setForm(DEFAULT_FORM); setActivePreset(""); setStep(0); setError(""); }}
+        onRunNow={handleSubmit}
+        loading={loading}
+      />
 
       {/* Step indicator */}
       <div className="flex items-center gap-2 mb-10">
